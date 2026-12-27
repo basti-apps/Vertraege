@@ -1,5 +1,5 @@
 // Offline-Cache nur für die App-Hülle – Vertragsdaten werden nie zwischengespeichert
-const C = 'vertraege-v4';
+const C = 'vertraege-v5';
 self.addEventListener('install', e => { e.waitUntil(caches.open(C).then(c => c.addAll(['./', 'index.html', 'manifest.json', 'icon-192.png'])).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== C).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
 self.addEventListener('fetch', e => {
