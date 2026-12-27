@@ -196,7 +196,7 @@ const euro = n => n.toLocaleString('de-DE', { style: 'currency', currency: 'EUR'
 
 function pill(r, c) {
   if (r.status === 'gekündigt') return `<span class="pill p-gray">gekündigt · endet ${fmt(c.end)}</span>`;
-  if (!c.by) return '<span class="pill p-gray">Ende fehlt</span>';
+  if (!c.end) return '<span class="pill p-ok">unbefristet</span>';
   if (c.flex) return '<span class="pill p-ok">jederzeit kündbar</span>';
   const n = days(c.by);
   if (n < 0) return `<span class="pill p-red">Kündigungsfrist vorbei</span>`;
@@ -206,7 +206,8 @@ function pill(r, c) {
 }
 const monate = n => n == 1 ? '1 Monat' : n + ' Monate';
 function info(r, c) {
-  if (r.status === 'gekündigt' || !c.end) return '';
+  if (r.status === 'gekündigt') return '';
+  if (!c.end) { const f0 = Number(r.kuendigungsfrist_monate) || 0; return 'kein festes Vertragsende' + (f0 ? '<br>Kündigungsfrist ' + monate(f0) : ''); }
   const f = Number(r.kuendigungsfrist_monate) || 0;
   if (c.flex) return 'Mindestlaufzeit vorbei · Frist ' + (f ? monate(f) : 'keine');
   const lauf = c.rolled ? 'Vertragsende' : 'Mindestlaufzeit bis';
@@ -258,7 +259,7 @@ async function load() {
 function updCalc() {
   const r = {}; FIELDS.forEach(f => r[f] = $('f_' + f).value);
   const c = calc(r);
-  if (!c.end) { $('calc').textContent = 'Trag das Vertragsende ein, dann rechne ich die Kündigungsfrist aus.'; return; }
+  if (!c.end) { $('calc').textContent = 'Kein Vertragsende eingetragen – gilt als unbefristet. Bei befristeten Verträgen das Ende eintragen, dann rechne ich die Frist aus.'; return; }
   if (r.status === 'gekündigt') { $('calc').textContent = `Gekündigt – der Vertrag endet am ${fmt(c.end)}.`; return; }
   if (c.flex) { $('calc').textContent = 'Mindestlaufzeit vorbei – jederzeit kündbar (Frist ' + (r.kuendigungsfrist_monate || 0) + ' Monat(e)).'; return; }
   $('calc').innerHTML = `Nächstes Vertragsende: <b>${fmt(c.end)}</b>${c.rolled ? ' (automatisch verlängert)' : ''} · Spätestens kündigen bis: <b>${fmt(c.by)}</b> (${days(c.by) >= 0 ? 'noch ' + days(c.by) + ' Tage' : 'vorbei'})`;
