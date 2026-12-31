@@ -254,7 +254,7 @@ function render() {
   $('sCount').textContent = act.length;
   const yr = act.reduce((s, r) => s + perYear(r), 0);
   $('sCost').textContent = euro0(yr);
-  $('sMonth').textContent = euro0(yr / 12);
+  $('sMonth').textContent = euro(yr / 12);
   $('sGek').textContent = rows.length - act.length;
   const next = act.map(r => ({ r, c: calc(r) })).filter(x => x.c.by && !x.c.flex && days(x.c.by) >= 0).sort((a, b) => a.c.by - b.c.by)[0];
   $('sNext').textContent = next ? `${fmt(next.c.by)} · ${next.r.anbieter}${next.r.kategorie ? ' ' + next.r.kategorie : ''}` : '–';
@@ -265,7 +265,7 @@ function render() {
   $('ringArc').setAttribute('stroke', nd !== null && nd <= 30 ? 'var(--red)' : nd !== null && nd <= 90 ? 'var(--amb)' : 'var(--acc)');
   const pers = [...new Set(rows.map(r => r.person).filter(Boolean))].sort();
   const fpv = $('fPerson').value;
-  $('tiles').innerHTML = pers.map(p => { const pr = act.filter(r => r.person === p); return `<button type="button" class="tile" data-p="${esc(p)}" aria-pressed="${fpv === p}"><span class="av">${esc(p[0])}</span><b>${esc(p)}</b><small>${pr.length} laufend · ${esc(euro0(pr.reduce((s, r) => s + perYear(r), 0) / 12))}/Monat</small></button>`; }).join('');
+  $('tiles').innerHTML = pers.map(p => { const pr = act.filter(r => r.person === p); return `<button type="button" class="tile" data-p="${esc(p)}" aria-pressed="${fpv === p}"><span class="av">${esc(p[0])}</span><b>${esc(p)}</b><small>${pr.length} laufend · ${esc(euro(pr.reduce((s, r) => s + perYear(r), 0) / 12))}/Monat</small></button>`; }).join('');
   // Jetzt kümmern: Frist in den nächsten 90 Tagen
   const soon = act.map(r => ({ r, c: calc(r) })).filter(x => x.c.by && !x.c.flex && days(x.c.by) <= 90).sort((a, b) => a.c.by - b.c.by);
   $('soon').innerHTML = soon.length ? soon.map(x => cardHTML(x.r)).join('') : '<p class="empty">In den nächsten 3 Monaten läuft keine Kündigungsfrist ab.</p>';
